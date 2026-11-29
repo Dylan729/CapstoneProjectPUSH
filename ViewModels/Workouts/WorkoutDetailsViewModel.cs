@@ -211,7 +211,7 @@ namespace CapstoneProjectPUSH.ViewModels.Workouts
 
             bool confirmed = await Shell.Current.DisplayAlertAsync(
                 "Delete Workout",
-                $"Delete {Workout.Title}? Its notes will be deleted too. This can't be undone.",
+                $"Delete {Workout.Title}? Your notes on it will be deleted too. This can't be undone.",
                 "Delete",
                 "Cancel");
 
