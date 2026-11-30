@@ -208,6 +208,12 @@
                     Style="{StaticResource SecondaryButton}"
                     Text="View Workout"/>
 
+                <!-- Private workout note -->
+                <Label
+                    IsVisible="{Binding IsWorkoutPrivate}"
+                    Style="{StaticResource HintLabel}"
+                    Text="This workout is now private, so only its summary can be viewed."/>
+
                 <Button
                     Command="{Binding DismissCommand}"
                     IsVisible="{Binding CanResolve}"
