@@ -32,6 +32,8 @@
         [ObservableProperty]
         public partial string CompletedText { get; set; } = string.Empty;
 
+        private bool _isSessionActive;
+
         partial void OnWorkoutIdChanged(int value)
         {
             if (value <= 0)
@@ -117,6 +119,7 @@
 
             _stopwatch.Start();
             _timer.Start();
+            _isSessionActive = true;
         }
 
         private void StopTimer()
@@ -164,6 +167,50 @@
         }
 
         // Finish and discard
+        public void EndSession()
+        {
+            StopTimer();
+            _stopwatch.Reset();
+            _isSessionActive = false;
+            ElapsedText = "00:00";
+
+            if (_timer is not null)
+            {
+                _timer.Tick -= OnTimerTick;
+                _timer = null;
+            }
+        }
+
+        // Returns true if navigation away is allowed
+        public async Task<bool> CanLeaveAsync()
+        {
+            if (!_isSessionActive)
+            {
+                return true;
+            }
+
+            // Logged out mid-workout -- end quietly, no prompt
+            if (_userService.CurrentUser is null)
+            {
+                EndSession();
+                return true;
+            }
+
+            bool discard = await Shell.Current.DisplayAlertAsync(
+                "Leave Workout",
+                "Your workout is still running. Leaving will discard it.",
+                "Discard",
+                "Keep Going");
+
+            if (discard)
+            {
+                EndSession();
+                return true;
+            }
+
+            return false;
+        }
+
         [RelayCommand]
         private async Task FinishWorkoutAsync()
         {
@@ -205,6 +252,8 @@
             // Guest runs aren't saved
             if (user.IsGuest)
             {
+                EndSession();
+
                 await Shell.Current.DisplayAlertAsync(
                     "Workout Finished",
                     $"Nice work! Guest workouts aren't saved. Log in or register to track your progress.",
@@ -227,6 +276,7 @@
             try
             {
                 await _workoutLogService.AddWorkoutLogAsync(workoutLog);
+                EndSession();
 
                 await Shell.Current.DisplayAlertAsync(
                     "Workout Saved",
@@ -253,8 +303,8 @@
         private async Task DiscardWorkoutAsync()
         {
             bool confirmed = await Shell.Current.DisplayAlertAsync(
-                "Discard Workout",
-                "This workout won't be saved.",
+                "Leave Workout",
+                "Your workout is still running. Leaving will discard it.",
                 "Discard",
                 "Keep Going");
 
@@ -263,7 +313,7 @@
                 return;
             }
 
-            StopTimer();
+            EndSession();
             await NavigateAsync("..");
         }
     }

@@ -72,18 +72,42 @@ namespace CapstoneProjectPUSH
             Routing.RegisterRoute(nameof(WorkoutDetailsPage), typeof(WorkoutDetailsPage));
         }
 
+        private ShellSection? _previousSection;
+
         // Runs every time the user navigates between pages
         protected override void OnNavigating(ShellNavigatingEventArgs args)
         {
-            base.OnNavigating(args);
+            // Remember where we're navigating from
+            if (CurrentItem is not null)
+            {
+                _previousSection = CurrentItem.CurrentItem;
+            }
+            else
+            {
+                _previousSection = null;
+            }
 
+            // Access checks run first so pages only see navigation that's allowed
+            CheckRouteAccess(args);
+
+            if (args.Cancelled)
+            {
+                return;
+            }
+
+            // Raises Navigating -- such as the active workout leave guard
+            base.OnNavigating(args);
+        }
+
+        private void CheckRouteAccess(ShellNavigatingEventArgs args)
+        {
             if (args.Target?.Location == null)
             {
                 return;
             }
 
             // Going back only returns to a page that already passed this check
-            if (args.Source == ShellNavigationSource.Pop)
+            if (args.Source == ShellNavigationSource.Pop || args.Source == ShellNavigationSource.PopToRoot)
             {
                 return;
             }
@@ -120,6 +144,35 @@ namespace CapstoneProjectPUSH
                 FlyoutIsPresented = false;
 
                 Dispatcher.Dispatch(async () => await ShowGuestRestrictedAlertAsync());
+            }
+        }
+
+        protected override async void OnNavigated(ShellNavigatedEventArgs args)
+        {
+            base.OnNavigated(args);
+
+            if (_previousSection is null || CurrentItem is null)
+            {
+                return;
+            }
+
+            // Moved to a different flyout section -- clear the old one back to its root
+            if (CurrentItem.CurrentItem != _previousSection)
+            {
+                ShellSection leftSection = _previousSection;
+                _previousSection = null;
+
+                if (leftSection.Navigation.NavigationStack.Count > 1)
+                {
+                    try
+                    {
+                        await leftSection.Navigation.PopToRootAsync(false);
+                    }
+                    catch (Exception ex)
+                    {
+                        System.Diagnostics.Debug.WriteLine(ex);
+                    }
+                }
             }
         }
 
