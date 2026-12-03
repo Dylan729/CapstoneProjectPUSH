@@ -209,17 +209,23 @@
                     Text="View Workout"/>
 
                 <Button
-                    Command="{Binding DismissCommand}"
-                    IsVisible="{Binding CanResolve}"
-                    SemanticProperties.Hint="Resolves the report and keeps the workout"
-                    Text="Dismiss"/>
-
-                <Button
                     Command="{Binding RemoveContentCommand}"
                     IsVisible="{Binding CanResolve}"
                     SemanticProperties.Hint="Deletes the reported workout and resolves the report"
                     Style="{StaticResource DangerButton}"
                     Text="Remove Content"/>
+
+                <!-- Private workout note -->
+                <Label
+                    IsVisible="{Binding IsWorkoutPrivate}"
+                    Style="{StaticResource HintLabel}"
+                    Text="This workout is now private, so only its summary can be viewed."/>
+
+                <Button
+                    Command="{Binding DismissCommand}"
+                    IsVisible="{Binding CanResolve}"
+                    SemanticProperties.Hint="Resolves the report and keeps the workout"
+                    Text="Dismiss"/>
 
             </VerticalStackLayout>
 

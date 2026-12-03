@@ -32,6 +32,8 @@
 
         public bool HasNoWorkout => !HasWorkout;
 
+        public bool IsWorkoutPrivate => HasWorkout && !CanViewWorkout;
+
         [ObservableProperty]
         public partial string PrivacyText { get; set; } = string.Empty;
 
@@ -198,7 +200,7 @@
 
             bool confirmed = await Shell.Current.DisplayAlertAsync(
                 "Remove Workout",
-                "Remove this workout? This can't be undone.",
+                "Remove this workout? The author's notes on it will be deleted too. This can't be undone.",
                 "Remove",
                 "Cancel");
 

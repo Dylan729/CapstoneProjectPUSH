@@ -285,9 +285,10 @@
 
     <!-- Destructive button -->
     <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
-        <Setter Property="BackgroundColor" Value="{StaticResource Danger}"/>
-        <Setter Property="TextColor" Value="{StaticResource OnAccent}"/>
-        <Setter Property="BorderWidth" Value="0"/>
+        <Setter Property="BackgroundColor" Value="Transparent"/>
+        <Setter Property="TextColor" Value="{StaticResource Danger}"/>
+        <Setter Property="BorderColor" Value="{StaticResource Danger}"/>
+        <Setter Property="BorderWidth" Value="1"/>
     </Style>
 
     <!-- Favourite star button -->
