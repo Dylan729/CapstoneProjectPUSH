@@ -17,7 +17,7 @@
 
                 <Label
                     Style="{StaticResource CardBody}"
-                    Text="PUSH is a student project built for a capstone project. Your information is stored in a remote database and send over a secure connection."/>
+                    Text="PUSH is a student capstone project, so its features and this statement are subject to change. Your information is stored in a secure remote database and sent over an encrypted connection."/>
 
             </Border>
 
